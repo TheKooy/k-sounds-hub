@@ -1769,6 +1769,9 @@ class GlassBackendController(QObject):
                 ["pactl", *args],
                 capture_output=True,
                 text=True,
+                encoding="utf-8",
+                errors="replace",
+                env={**os.environ, "LC_ALL": "C", "LANGUAGE": "C"},
                 timeout=2.0,
                 check=False,
             )
@@ -3145,6 +3148,9 @@ class GlassBackendController(QObject):
             ["pactl", *[str(arg) for arg in args]],
             check=False,
             text=True,
+            encoding="utf-8",
+            errors="replace",
+            env={**os.environ, "LC_ALL": "C", "LANGUAGE": "C"},
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,
         )
@@ -17688,6 +17694,8 @@ QFrame#channelCard[muted="true"]:hover {{
             self._cleanup_stale_device_watch_processes()
 
             env = QProcessEnvironment.systemEnvironment()
+            env.insert("LC_ALL", "C")
+            env.insert("LANGUAGE", "C")
             env.insert("KSH_RUNTIME_ROLE", "glass_device_watch")
             env.insert("KSH_GLASS_PARENT_PID", str(os.getpid()))
             process.setProcessEnvironment(env)

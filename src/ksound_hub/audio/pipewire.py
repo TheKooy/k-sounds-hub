@@ -551,7 +551,8 @@ class PipeWireAudioEngine(AudioEngine):
     def _run(self, args: list[str]) -> subprocess.CompletedProcess[str]:
         env = os.environ.copy()
         env["LC_ALL"] = "C"
-        return subprocess.run(args, capture_output=True, text=True, timeout=3, env=env)
+        env["LANGUAGE"] = "C"
+        return subprocess.run(args, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=3, env=env)
 
     def _run_no_fail(self, args: list[str]) -> None:
         try:

@@ -312,6 +312,9 @@ class SoundboardService:
                 ["pactl", "list", "sink-inputs"],
                 capture_output=True,
                 text=True,
+                encoding="utf-8",
+                errors="replace",
+                env={**os.environ, "LC_ALL": "C", "LANGUAGE": "C"},
                 timeout=1.2,
             )
         except Exception:

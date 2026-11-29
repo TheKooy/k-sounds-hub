@@ -370,7 +370,9 @@ setup_python_env() {
   "$py" -m venv "$VENV_DIR"
   "$VENV_DIR/bin/python" -m pip install --upgrade pip setuptools wheel
   "$VENV_DIR/bin/python" -m pip install -r "$APP_DIR/requirements.txt"
-  "$VENV_DIR/bin/python" -m pip install -e "$APP_DIR"
+  # The validated staging directory is renamed on activation. A regular
+  # install avoids an editable .pth pointing at the removed staging path.
+  "$VENV_DIR/bin/python" -m pip install --no-deps "$APP_DIR"
 }
 
 install_wrapper() {
