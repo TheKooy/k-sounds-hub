@@ -74,6 +74,44 @@ def test_gui_navigation_before_drawer_exists(tmp_path,monkeypatch):
     reg,manager,_,host=rig(tmp_path)
     stub=SimpleNamespace(backend_controller=SimpleNamespace(module_registry=reg))
     routes=[row[0] for row in PreviewWindow._navigation_specs(stub)]
-    assert 'mixer' in routes and 'settings' in routes
+    assert 'mixer' in routes
+    assert 'apps' in routes
+    assert 'settings' not in routes and 'modules' not in routes
     assert 'external_probe' not in routes
     host.stop_all()
+
+
+def test_pinned_utilities_menu_and_auxiliary_navigation(monkeypatch):
+    pytest.importorskip('PySide6')
+    monkeypatch.setenv('QT_QPA_PLATFORM', 'offscreen')
+    import inspect
+    from PySide6.QtWidgets import QApplication
+    from ksound_hub.glass_app import PreviewWindow
+    app = QApplication.instance() or QApplication([])
+    source = inspect.getsource(PreviewWindow.__init__)
+    assert 'utilities_menu.addAction("Modules")' in source
+    assert 'utilities_menu.addAction("Settings")' in source
+    assert 'self._show_aux_page("modules")' in source
+    assert 'self._show_aux_page("settings")' in source
+    assert source.index('self.rail_layout.addWidget(self.nav_scroll, 1)') < source.index('self.rail_layout.addWidget(self.utilities_button, 0')
+    opened = []
+    visible = []
+    exclusive = []
+    checked = []
+    stub = SimpleNamespace(
+        nav_group=SimpleNamespace(setExclusive=exclusive.append),
+        nav_buttons=[SimpleNamespace(setChecked=checked.append)],
+        drawer=SimpleNamespace(
+            setVisible=visible.append,
+            show_page=opened.append,
+            stack=SimpleNamespace(currentWidget=lambda: None),
+        ),
+    )
+    for route in ('modules', 'settings'):
+        PreviewWindow._show_aux_page(stub, route)
+        assert stub._current_nav_route == route
+    PreviewWindow._show_aux_page(stub, 'external_probe')
+    assert opened == ['modules', 'settings']
+    assert visible == [True, True]
+    assert exclusive == [False, True, False, True]
+    assert checked == [False, False]
